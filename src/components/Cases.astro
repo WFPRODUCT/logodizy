@@ -168,12 +168,12 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
 <style>
   .case-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 80px; }
 
-  /* divider between cases: a row of tiny logodizy marks with a lime glow running along it */
+  /* divider between cases: a row of tiny logodizy marks in grey with a white glow running along it */
   .case-sep { height: 18px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
   .case-sep span { display: block; height: 100%;
     --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-300 0 1065 738'%3E%3Cpath d='M284.44,0h168.98c6.19,0,11.25,5.06,11.25,11.25v715.37c0,6.19-5.06,11.25-11.25,11.25h-168.98c-6.19,0-11.25-5.06-11.25-11.25V11.25c0-6.19,5.06-11.25,11.25-11.25h0Z'/%3E%3Cpath d='M47.85,168.54l119.22-119.76c4.36-4.39,11.52-4.4,15.91-.04l182.65,181.82v270.18L47.89,184.45c-4.39-4.36-4.4-11.52-.04-15.91h0Z'/%3E%3Cpath d='M47.85,569.33l119.22,119.76c4.36,4.38,11.52,4.4,15.91.04l182.65-181.82V237.13L47.89,553.42c-4.39,4.36-4.4,11.52-.04,15.91h0Z'/%3E%3Cpath d='M0,453.43v-168.98c0-6.19,5.06-11.25,11.25-11.25h354.38v191.48H11.25c-6.19,0-11.25-5.06-11.25-11.25h0Z'/%3E%3C/svg%3E");
     -webkit-mask: var(--mark) 0 50% / auto 100% repeat-x; mask: var(--mark) 0 50% / auto 100% repeat-x;
-    background: linear-gradient(90deg, rgba(255, 255, 255, .16) 0 40%, var(--accent) 50%, rgba(255, 255, 255, .16) 60% 100%) 0 0 / 300% 100%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, .14) 0 40%, rgba(255, 255, 255, .7) 50%, rgba(255, 255, 255, .14) 60% 100%) 0 0 / 300% 100%;
     animation: case-sep-run 6s linear infinite; }
   @keyframes case-sep-run { from { background-position: 100% 0; } to { background-position: 0 0; } }
   .case { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; min-width: 0; }
