@@ -34,6 +34,9 @@ for brand, (folder, files) in CASES.items():
     for suf, H in [('', 720), ('-md', 420)]:
       W = round(im.width * H / im.height)
       im.resize((W, H), Image.LANCZOS).save(f'public/cases/{brand}-{n}{suf}.webp', quality=84)
+    # -lg for the photo viewer: long side up to 1600 px, never upscaled
+    k = min(1, 1600 / max(im.size))
+    im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(f'public/cases/{brand}-{n}-lg.webp', quality=86)
     sizes[brand].append([round(im.width * 720 / im.height), 720])
 json.dump(sizes, open('src/cases.json', 'w'), indent=1)
 print('ok')

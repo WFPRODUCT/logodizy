@@ -1,14 +1,17 @@
 ---
-// Branding cases: one row per brand, info on the left and a strip of its pictures that scrolls sideways
-// (swipe on phones, arrows or trackpad on PC). Pictures keep their own proportions; sizes come from
-// src/cases.json, written by scripts/logo-works.py together with the files in public/cases.
+// Branding cases. Each brand is a cover card (its first photo, lightly blurred and darkened, with the name and
+// a short text) and a strip of the other photos with a white scrollbar: side by side on PC, stacked on phones.
+// Any photo opens in a viewer that pages through all photos of that brand (arrows, keys, swipe; swipe down closes).
+// Sizes come from src/cases.json, written by scripts/logo-works.py with the files in public/cases.
 import Left from '@lucide/astro/icons/chevron-left';
 import Right from '@lucide/astro/icons/chevron-right';
+import X from '@lucide/astro/icons/x';
 import Eyebrow from './Eyebrow.astro';
 import { cases } from '../site';
 import sizes from '../cases.json';
 const [titleHead, titleTail] = cases.title.split(cases.accent);
 const S = sizes as Record<string, number[][]>;
+const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.length];
 ---
 <section class="section cases" id="branding" aria-labelledby="cases-title">
   <div class="container head reveal">
@@ -20,16 +23,25 @@ const S = sizes as Record<string, number[][]>;
   </div>
   <div class="container case-list">
     {cases.items.map((c) => (
-      <article class="case reveal" aria-labelledby={`case-${c.id}`}>
-        <div class="case-head">
-          <h3 id={`case-${c.id}`}>{c.name}</h3>
-          <p>{c.text}</p>
+      <article class="case reveal" aria-labelledby={`case-${c.id}`} data-case={c.id} data-name={c.name}>
+        <div class="case-cover">
+          <img src={`/cases/${c.id}-1-md.webp`} width={Math.round(S[c.id][0][0] * 420 / 720)} height="420" alt="" loading="lazy" decoding="async" />
+          <span class="case-cover-text">
+            <h3 id={`case-${c.id}`}>{c.name}</h3>
+            <p>{c.text}</p>
+          </span>
+          <button type="button" class="case-cover-open" data-shot="0" data-src={`/cases/${c.id}-1-lg.webp`} data-alt={alt(c, 0)} aria-label={`Открыть фото проекта ${c.name}`}></button>
         </div>
         <div class="case-strip" data-strip>
-          <div class="case-track" tabindex="0" role="group" aria-label={`Фирменный стиль ${c.name}: ${S[c.id].length} фото, листайте в сторону`}>
-            {S[c.id].map(([w, h], i) => (
-              <img src={`/cases/${c.id}-${i + 1}-md.webp`} srcset={`/cases/${c.id}-${i + 1}-md.webp ${Math.round(w * 420 / 720)}w, /cases/${c.id}-${i + 1}.webp ${w}w`} sizes={`(max-width: 767px) ${Math.round(w * 300 / h)}px, ${Math.round(w * 400 / h)}px`} width={w} height={h} alt={c.alts[i % c.alts.length]} loading="lazy" decoding="async" />
-            ))}
+          <div class="case-track" tabindex="0" role="group" aria-label={`Ещё ${S[c.id].length - 1} фото проекта ${c.name}, листайте в сторону`}>
+            {S[c.id].slice(1).map(([w, h], k) => {
+              const i = k + 1;
+              return (
+                <button type="button" class="case-shot" data-shot={i} data-src={`/cases/${c.id}-${i + 1}-lg.webp`} data-alt={alt(c, i)} aria-label={`Открыть фото ${i + 1} из ${S[c.id].length}`}>
+                  <img src={`/cases/${c.id}-${i + 1}-md.webp`} srcset={`/cases/${c.id}-${i + 1}-md.webp ${Math.round(w * 420 / 720)}w, /cases/${c.id}-${i + 1}.webp ${w}w`} sizes={`(max-width: 767px) ${Math.round(w * 280 / h)}px, ${Math.round(w * 440 / h)}px`} width={w} height={h} alt={alt(c, i)} loading="lazy" decoding="async" />
+                </button>
+              );
+            })}
           </div>
           <button type="button" class="case-arrow is-prev" data-dir="-1" aria-label={`Предыдущие фото ${c.name}`} hidden><Left size={20} /></button>
           <button type="button" class="case-arrow is-next" data-dir="1" aria-label={`Следующие фото ${c.name}`}><Right size={20} /></button>
@@ -37,10 +49,24 @@ const S = sizes as Record<string, number[][]>;
       </article>
     ))}
   </div>
+
+  <dialog class="case-box" aria-label="Просмотр фото проекта" data-case-box>
+    <div class="case-box-card">
+      <div class="case-box-media"><img alt="" /><p class="case-box-error">Не удалось загрузить фото. Проверьте интернет и листайте дальше.</p></div>
+      <div class="case-box-bar">
+        <span class="case-box-title"><b></b><small></small></span>
+        <button type="button" data-step="-1" aria-label="Предыдущее фото"><Left size={20} /></button>
+        <button type="button" data-step="1" aria-label="Следующее фото"><Right size={20} /></button>
+        <button type="button" data-close aria-label="Закрыть"><X size={20} /></button>
+      </div>
+    </div>
+  </dialog>
 </section>
 
 <script>
-  // Arrows scroll the strip by most of its width; each arrow hides at its end of the strip
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Strip arrows (PC): scroll by most of the strip; each arrow hides at its end
   document.querySelectorAll<HTMLElement>('[data-strip]').forEach((strip) => {
     const track = strip.querySelector<HTMLElement>('.case-track')!;
     const [prev, next] = strip.querySelectorAll<HTMLButtonElement>('.case-arrow');
@@ -49,43 +75,130 @@ const S = sizes as Record<string, number[][]>;
       next.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
     };
     [prev, next].forEach((b) => b.addEventListener('click', () => {
-      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
+      track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
     }));
     track.addEventListener('scroll', sync, { passive: true });
     new ResizeObserver(sync).observe(track);
   });
+
+  // Photo viewer: pages through the photos of one brand
+  const box = document.querySelector<HTMLDialogElement>('[data-case-box]');
+  if (box) {
+    const media = box.querySelector<HTMLElement>('.case-box-media')!, img = media.querySelector('img')!;
+    const title = box.querySelector('b')!, count = box.querySelector('small')!;
+    let shots: HTMLButtonElement[] = [], idx = 0, name = '', opener: HTMLElement | null = null;
+    const show = (i: number, dir = 0) => {
+      idx = (i + shots.length) % shots.length;
+      const b = shots[idx], src = b.dataset.src!;
+      title.textContent = name; count.textContent = `${idx + 1} / ${shots.length}`;
+      media.classList.remove('is-error'); media.classList.add('is-loading');
+      const pic = new Image(); pic.src = src;
+      pic.decode().catch(() => null).then(() => {
+        if (shots[idx] !== b) return;
+        media.classList.remove('is-loading');
+        if (!pic.naturalWidth) { img.removeAttribute('src'); media.classList.add('is-error'); return; }
+        img.src = src; img.alt = b.dataset.alt || name;
+        if (!reduce) img.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      });
+      [1, -1].forEach((d) => { const n = shots[(idx + d + shots.length) % shots.length]; if (n) new Image().src = n.dataset.src!; });
+    };
+    document.querySelectorAll<HTMLElement>('[data-case]').forEach((c) => {
+      const list = [...c.querySelectorAll<HTMLButtonElement>('[data-shot]')];
+      list.forEach((b, i) => b.addEventListener('click', () => {
+        shots = list; name = c.dataset.name!; opener = b;
+        img.removeAttribute('src'); box.showModal(); show(i);
+      }));
+    });
+    box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(idx + Number(b.dataset.step), Number(b.dataset.step))));
+    box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(idx + 1, 1); if (e.key === 'ArrowLeft') show(idx - 1, -1); });
+    box.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+    // swipe: sideways pages, down closes
+    let sx: number | null = null, sy = 0;
+    media.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    media.addEventListener('touchend', (e) => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      else if (dy > 80) box.close();
+    });
+  }
 </script>
 
 <style>
-  .case-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 96px; margin-top: 80px; }
-  .case { min-width: 0; }
-  .case-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 32px; align-items: end; margin-bottom: 28px; }
-  /* brand names stay smaller than the section title (48px / 32px on phones) */
-  .case h3 { font: 500 32px/38px var(--sans); letter-spacing: -.4px; color: #fff; }
-  .case-head p { color: var(--muted); font-size: 16px; line-height: 1.55; }
+  .case-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; margin-top: 80px; }
+  .case { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; min-width: 0; }
+
+  /* cover: first photo, lightly blurred and darkened, name and text on top */
+  .case-cover { position: relative; overflow: hidden; height: 440px; border-radius: 20px; background: #12150f; isolation: isolate; }
+  .case-cover-open { position: absolute; inset: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: zoom-in; }
+  .case-cover-open:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  .case-cover img { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); object-fit: cover; filter: blur(5px) brightness(.62); transform: scale(1.02); transition: transform .6s var(--ease), filter .6s var(--ease); z-index: -1; }
+  .case-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(4, 6, 3, .85), rgba(4, 6, 3, .2) 60%, rgba(4, 6, 3, .1)); z-index: -1; }
+  .case-cover:has(.case-cover-open:hover) img { transform: scale(1.06); filter: blur(4px) brightness(.68); }
+  .case-cover-text { position: absolute; left: 28px; right: 28px; bottom: 28px; display: grid; gap: 10px; }
+  .case h3 { font: 500 32px/38px var(--sans); letter-spacing: -.4px; color: #fff; } /* below the 48px section title */
+  .case-cover p { color: rgba(255, 255, 255, .78); font-size: 15px; line-height: 1.5; }
+
+  /* strip of the other photos with a white scrollbar */
   .case-strip { position: relative; min-width: 0; }
-  .case-track { display: flex; gap: 14px; height: 440px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; outline-offset: 4px; }
-  .case-track::-webkit-scrollbar { display: none; }
-  .case-track img { flex: none; height: 100%; width: auto; border-radius: 20px; object-fit: cover; scroll-snap-align: start; background: #12150f; }
-  .case-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(4, 6, 3, .6); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateY(-50%); cursor: pointer; transition: background .2s, color .2s, opacity .2s; }
+  .case-track { display: flex; gap: 14px; padding-bottom: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .85) rgba(255, 255, 255, .1); outline-offset: 4px; }
+  .case-track::-webkit-scrollbar { height: 4px; }
+  .case-track::-webkit-scrollbar-track { border-radius: 4px; background: rgba(255, 255, 255, .1); }
+  .case-track::-webkit-scrollbar-thumb { border-radius: 4px; background: rgba(255, 255, 255, .85); }
+  .case-shot { flex: none; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: #12150f; scroll-snap-align: start; cursor: zoom-in; }
+  .case-shot img { display: block; height: 440px; width: auto; transition: transform .6s var(--ease); }
+  .case-shot:hover img { transform: scale(1.03); }
+  .case-arrow { position: absolute; top: 220px; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(4, 6, 3, .6); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateY(-50%); cursor: pointer; transition: background .2s, color .2s, opacity .2s; }
   .case-arrow:hover { background: var(--accent); color: #0a0c08; }
   .case-arrow[hidden] { display: grid; opacity: 0; pointer-events: none; }
   .is-prev { left: 16px; }
   .is-next { right: 16px; }
+
+  /* viewer */
+  .case-box { width: min(94vw, 1100px); max-width: none; max-height: none; padding: 0; border: 0; background: transparent; color: #fff; }
+  .case-box::backdrop { background: rgba(0, 0, 0, .86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .case-box[open] { animation: case-in .25s var(--ease); }
+  .case-box-card { display: grid; gap: 12px; }
+  .case-box-media { position: relative; display: grid; place-items: center; height: calc(92dvh - 90px); border-radius: 20px; background: #0d0f0b; overflow: hidden; touch-action: pan-y; }
+  .case-box-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .case-box-media.is-loading { background: linear-gradient(100deg, #0d0f0b 30%, #181c14 50%, #0d0f0b 70%) 0 0 / 200% 100%; animation: case-shimmer 1.2s linear infinite; }
+  .case-box-error { display: none; padding: 24px; color: rgba(255, 255, 255, .7); text-align: center; }
+  .case-box-media.is-error .case-box-error { display: block; }
+  .case-box-bar { display: flex; align-items: center; gap: 8px; }
+  .case-box-title { display: flex; align-items: baseline; gap: 10px; margin-right: auto; min-width: 0; white-space: nowrap; }
+  .case-box-title b { font: 600 17px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; }
+  .case-box-title small { font: 400 13px/1 var(--mono); color: rgba(255, 255, 255, .6); }
+  .case-box-bar button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .2s; }
+  .case-box-bar button:hover { background: rgba(255, 255, 255, .2); }
+  @keyframes case-in { from { opacity: 0; transform: scale(.98); } }
+  @keyframes case-shimmer { to { background-position: -200% 0; } }
+
   @media (max-width: 1023px) {
-    .case-list { gap: 72px; margin-top: 64px; }
-    .case-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
-    .case-track { height: 380px; }
+    .case { grid-template-columns: 300px minmax(0, 1fr); }
+    .case-cover { height: 380px; }
+    .case-shot img { height: 380px; }
+    .case-arrow { top: 190px; }
   }
   @media (max-width: 767px) {
-    .case-list { gap: 56px; margin-top: 56px; }
+    .case-list { gap: 48px; margin-top: 32px; }
+    .case { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .case-cover { height: 300px; border-radius: 16px; }
+    .case-cover-text { left: 20px; right: 20px; bottom: 20px; gap: 8px; }
     .case h3 { font-size: 24px; line-height: 30px; letter-spacing: -.3px; }
-    .case-head p { font-size: 15px; }
-    .case-strip { margin-right: calc(-1 * var(--gutter, 20px)); }
-    .case-track { height: 300px; gap: 10px; border-radius: 16px 0 0 16px; }
-    .case-track img { border-radius: 16px; }
+    .case-cover p { font-size: 14px; }
+    .case-strip { margin-right: calc(-1 * var(--gutter)); }
+    .case-track { gap: 10px; padding-right: var(--gutter); padding-bottom: 12px; }
+    .case-shot { border-radius: 14px; }
+    .case-shot img { height: 280px; }
     .case-arrow { display: none !important; }
+    .case-box { width: 100vw; }
+    .case-box-card { padding: 0 12px; }
+    .case-box-media { height: calc(88dvh - 80px); border-radius: 16px; }
   }
-  @media (prefers-reduced-motion: reduce) { .case-arrow { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .case-cover img, .case-shot img, .case-arrow { transition: none; }
+    .case-box[open], .case-box-media.is-loading { animation: none; }
+  }
 </style>
