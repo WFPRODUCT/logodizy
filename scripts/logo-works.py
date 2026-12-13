@@ -26,11 +26,32 @@ CASES = {
  'nocaff': ('Новая папка (4)', ['284e03ec5d7bd430762c8945e1bab5aa', '34bcdcad6c85e335a381ea21392b423c', '498b95239d764d16307b65fee937aeef', '76844ceb2b7975604d7103220be4c6cb', 'e0a9914fd7a06b250022cad1284db2f5']),
  'melabody': ('Новая папка (3)', ['5de1d697f1d522923887f6cfc12753ef', '5d8b492d9de2e7487cceeddfaa1f68a7', '63a2d2b5917bfc825ecdb26155ad05a7', '6ba2ef54aa31b5ec99596daa6ad69e11', 'cb3828755cf915cd87b06c5ba0cfa961', 'd4a2d865976941c7aced139452dfdfd4']),
 }
+def trim_white(im, name):
+  # cut off light frames around collages: edge rows/columns where almost every pixel is near-white,
+  # (frames only: at most 5% per side, so light backgrounds inside the picture stay), plus a few pixels more
+  # so no light hairline is left; nothing changes on photos without a frame
+  g = im.convert('L'); w, h = g.size; px = g.load()
+  def light(line): return sum(1 for v in line if v > 240) >= len(line) * 0.97
+  def row(y): return [px[x, y] for x in range(0, w, 2)]
+  def col(x): return [px[x, y] for y in range(0, h, 2)]
+  t = 0
+  while t < h // 20 and light(row(t)): t += 1
+  b = h
+  while b > h - h // 20 and light(row(b - 1)): b -= 1
+  l = 0
+  while l < w // 20 and light(col(l)): l += 1
+  r = w
+  while r > w - w // 20 and light(col(r - 1)): r -= 1
+  if sum([t > 0, b < h, l > 0, r < w]) < 2: return im  # a frame has light edges on two sides at least
+  pad = 4
+  box = (l + pad if l else 0, t + pad if t else 0, r - pad if r < w else w, b - pad if b < h else h)
+  print('trim', name, im.size, '->', box)
+  return im.crop(box)
 sizes = {}
 for brand, (folder, files) in CASES.items():
   sizes[brand] = []
   for n, f in enumerate(files, 1):
-    im = Image.open(os.path.join(br, folder, f + '.jpg')).convert('RGB')
+    im = trim_white(Image.open(os.path.join(br, folder, f + '.jpg')).convert('RGB'), f'{brand}-{n}')
     for suf, H in [('', 720), ('-md', 420)]:
       W = round(im.width * H / im.height)
       im.resize((W, H), Image.LANCZOS).save(f'public/cases/{brand}-{n}{suf}.webp', quality=84)

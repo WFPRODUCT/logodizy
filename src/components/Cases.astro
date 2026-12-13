@@ -52,7 +52,7 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
 
   <dialog class="case-box" aria-label="Просмотр фото проекта" data-case-box>
     <div class="case-box-card">
-      <div class="case-box-media"><img alt="" /><p class="case-box-error">Не удалось загрузить фото. Проверьте интернет и листайте дальше.</p></div>
+      <div class="case-box-media"><img class="case-box-bg" alt="" aria-hidden="true" /><img class="case-box-img" alt="" /><p class="case-box-error">Не удалось загрузить фото. Проверьте интернет и листайте дальше.</p></div>
       <div class="case-box-bar">
         <span class="case-box-title"><b></b><small></small></span>
         <button type="button" data-step="-1" aria-label="Предыдущее фото"><Left size={20} /></button>
@@ -120,7 +120,7 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
   // Photo viewer: pages through the photos of one brand
   const box = document.querySelector<HTMLDialogElement>('[data-case-box]');
   if (box) {
-    const media = box.querySelector<HTMLElement>('.case-box-media')!, img = media.querySelector('img')!;
+    const media = box.querySelector<HTMLElement>('.case-box-media')!, img = media.querySelector<HTMLImageElement>('.case-box-img')!, bg = media.querySelector<HTMLImageElement>('.case-box-bg')!;
     const title = box.querySelector('b')!, count = box.querySelector('small')!;
     let shots: HTMLButtonElement[] = [], idx = 0, name = '', opener: HTMLElement | null = null;
     const show = (i: number, dir = 0) => {
@@ -132,8 +132,8 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
       pic.decode().catch(() => null).then(() => {
         if (shots[idx] !== b) return;
         media.classList.remove('is-loading');
-        if (!pic.naturalWidth) { img.removeAttribute('src'); media.classList.add('is-error'); return; }
-        img.src = src; img.alt = b.dataset.alt || name;
+        if (!pic.naturalWidth) { img.removeAttribute('src'); bg.removeAttribute('src'); media.classList.add('is-error'); return; }
+        img.src = src; bg.src = src; img.alt = b.dataset.alt || name;
         if (!reduce) img.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
       });
       [1, -1].forEach((d) => { const n = shots[(idx + d + shots.length) % shots.length]; if (n) new Image().src = n.dataset.src!; });
@@ -142,7 +142,7 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
       const list = [...c.querySelectorAll<HTMLButtonElement>('[data-shot]:not([data-clone])')];
       list.forEach((b, i) => b.addEventListener('click', () => {
         shots = list; name = c.dataset.name!; opener = b;
-        img.removeAttribute('src'); box.showModal(); show(i);
+        img.removeAttribute('src'); bg.removeAttribute('src'); box.showModal(); show(i);
       }));
     });
     box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(idx + Number(b.dataset.step), Number(b.dataset.step))));
@@ -185,27 +185,30 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
   .case-shot img { display: block; height: 440px; width: auto; transition: transform .6s var(--ease); }
   .case-shot:hover img { transform: scale(1.03); }
   .case-arrow { position: absolute; top: 220px; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(4, 6, 3, .6); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateY(-50%); cursor: pointer; transition: background .2s, color .2s, opacity .2s; }
-  .case-arrow:hover { background: var(--accent); color: #0a0c08; }
+  @media (hover: hover) { .case-arrow:hover { background: #fff; color: #0a0c08; } }
   .case-arrow[hidden] { display: grid; opacity: 0; pointer-events: none; }
   .is-prev { left: 16px; }
   .is-next { right: 16px; }
 
-  /* viewer */
-  .case-box { width: min(94vw, 1100px); max-width: none; max-height: none; padding: 0; border: 0; background: transparent; color: #fff; }
-  .case-box::backdrop { background: rgba(0, 0, 0, .86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  /* viewer: one fixed frame (4:3 on PC, 4:5 on phones); every photo fits inside whole,
+     over a blurred, darkened copy of itself, so the frame never jumps and has no empty bars */
+  .case-box { width: min(880px, 92vw, calc((86dvh - 60px) * 4 / 3)); max-width: none; max-height: none; padding: 0; border: 0; background: transparent; color: #fff; overflow: visible; }
+  .case-box::backdrop { background: rgba(0, 0, 0, .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .case-box[open] { animation: case-in .25s var(--ease); }
   .case-box-card { display: grid; gap: 12px; }
-  .case-box-media { position: relative; display: grid; place-items: center; height: calc(92dvh - 90px); border-radius: 20px; background: #0d0f0b; overflow: hidden; touch-action: pan-y; }
-  .case-box-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .case-box-media.is-loading { background: linear-gradient(100deg, #0d0f0b 30%, #181c14 50%, #0d0f0b 70%) 0 0 / 200% 100%; animation: case-shimmer 1.2s linear infinite; }
+  .case-box-media { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 20px; background: #0d0f0b; overflow: hidden; touch-action: pan-y; isolation: isolate; }
+  .case-box-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(24px) brightness(.45); z-index: -1; }
+  .case-box-bg:not([src]), .case-box-img:not([src]) { visibility: hidden; }
+  .case-box-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .case-box-media.is-loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .06) 50%, transparent 70%) 0 0 / 200% 100%; animation: case-shimmer 1.2s linear infinite; }
   .case-box-error { display: none; padding: 24px; color: rgba(255, 255, 255, .7); text-align: center; }
   .case-box-media.is-error .case-box-error { display: block; }
   .case-box-bar { display: flex; align-items: center; gap: 8px; }
   .case-box-title { display: flex; align-items: baseline; gap: 10px; margin-right: auto; min-width: 0; white-space: nowrap; }
   .case-box-title b { font: 600 17px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; }
   .case-box-title small { font: 400 13px/1 var(--mono); color: rgba(255, 255, 255, .6); }
-  .case-box-bar button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .2s; }
-  .case-box-bar button:hover { background: rgba(255, 255, 255, .2); }
+  .case-box-bar button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .2s, color .2s; }
+  @media (hover: hover) { .case-box-bar button:hover { background: #fff; color: #0a0c08; } }
   @keyframes case-in { from { opacity: 0; transform: scale(.98); } }
   @keyframes case-shimmer { to { background-position: -200% 0; } }
 
@@ -228,12 +231,11 @@ const alt = (c: (typeof cases.items)[number], i: number) => c.alts[i % c.alts.le
     .case-shot { border-radius: 14px; }
     .case-shot img { height: 280px; }
     .case-arrow { display: none !important; }
-    .case-box { width: 100vw; }
-    .case-box-card { padding: 0 12px; }
-    .case-box-media { height: calc(88dvh - 80px); border-radius: 16px; }
+    .case-box { width: min(calc(100vw - 24px), calc((80dvh - 60px) * 4 / 5)); }
+    .case-box-media { aspect-ratio: 4 / 5; border-radius: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .case-cover img, .case-shot img, .case-arrow { transition: none; }
-    .case-box[open], .case-box-media.is-loading { animation: none; }
+    .case-box[open], .case-box-media.is-loading::after { animation: none; }
   }
 </style>
