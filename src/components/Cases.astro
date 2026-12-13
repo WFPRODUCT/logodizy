@@ -58,10 +58,11 @@ const S = sizes as Record<string, number[][]>;
 </script>
 
 <style>
-  .case-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 96px; }
+  .case-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 96px; margin-top: 80px; }
   .case { min-width: 0; }
   .case-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 32px; align-items: end; margin-bottom: 28px; }
-  .case h3 { font: 500 clamp(40px, 5vw, 72px)/.95 var(--sans); letter-spacing: -.035em; color: #fff; }
+  /* brand names stay smaller than the section title (48px / 32px on phones) */
+  .case h3 { font: 500 32px/38px var(--sans); letter-spacing: -.4px; color: #fff; }
   .case-head p { color: var(--muted); font-size: 16px; line-height: 1.55; }
   .case-strip { position: relative; min-width: 0; }
   .case-track { display: flex; gap: 14px; height: 440px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; outline-offset: 4px; }
@@ -73,12 +74,13 @@ const S = sizes as Record<string, number[][]>;
   .is-prev { left: 16px; }
   .is-next { right: 16px; }
   @media (max-width: 1023px) {
-    .case-list { gap: 72px; }
+    .case-list { gap: 72px; margin-top: 64px; }
     .case-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
     .case-track { height: 380px; }
   }
   @media (max-width: 767px) {
-    .case-list { gap: 56px; }
+    .case-list { gap: 56px; margin-top: 56px; }
+    .case h3 { font-size: 24px; line-height: 30px; letter-spacing: -.3px; }
     .case-head p { font-size: 15px; }
     .case-strip { margin-right: calc(-1 * var(--gutter, 20px)); }
     .case-track { height: 300px; gap: 10px; border-radius: 16px 0 0 16px; }
