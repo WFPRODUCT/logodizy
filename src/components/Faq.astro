@@ -1,0 +1,28 @@
+---
+import Plus from '@lucide/astro/icons/plus';
+import { faq } from '../site';
+// two columns on desktop: first half left, second half right (one column on phones keeps the same order)
+const half = Math.ceil(faq.items.length / 2);
+---
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <span class="faq-mark" aria-hidden="true">?<span>?</span></span>
+  <div class="container head reveal">
+    <div>
+      <h2 id="faq-title">{faq.title}</h2>
+    </div>
+  </div>
+  <div class="container">
+    <div class="faq-list">
+      {[faq.items.slice(0, half), faq.items.slice(half)].map((col, c) => (
+        <div class="faq-col">
+          {col.map((item, j) => (
+            <details class="faq-item reveal" style={`transition-delay:${(j * 2 + c) * 0.05}s`}>
+              <summary><span>{item.q}</span><span class="round" aria-hidden="true"><Plus size={20} /></span></summary>
+              <div class="faq-body"><p>{item.a}</p></div>
+            </details>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

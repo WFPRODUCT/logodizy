@@ -1,0 +1,93 @@
+---
+// Branding cases: one row per brand, info on the left and a strip of its pictures that scrolls sideways
+// (swipe on phones, arrows or trackpad on PC). Pictures keep their own proportions; sizes come from
+// src/cases.json, written by scripts/logo-works.py together with the files in public/cases.
+import Left from '@lucide/astro/icons/chevron-left';
+import Right from '@lucide/astro/icons/chevron-right';
+import Eyebrow from './Eyebrow.astro';
+import { cases } from '../site';
+import sizes from '../cases.json';
+const [titleHead, titleTail] = cases.title.split(cases.accent);
+const S = sizes as Record<string, number[][]>;
+---
+<section class="section cases" id="branding" aria-labelledby="cases-title">
+  <div class="container head reveal">
+    <div>
+      <Eyebrow text={cases.eyebrow} />
+      <h2 id="cases-title">{titleHead.trimEnd()}<br /> <span class="red-grad">{cases.accent}</span>{titleTail}</h2>
+    </div>
+    <p>{cases.text}</p>
+  </div>
+  <div class="container case-list">
+    {cases.items.map((c) => (
+      <article class="case reveal" aria-labelledby={`case-${c.id}`}>
+        <div class="case-info">
+          <h3 id={`case-${c.id}`}>{c.name}</h3>
+          <p class="case-kind">{c.kind}</p>
+          <p class="case-text">{c.text}</p>
+          <ul class="case-tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="case-strip" data-strip>
+          <div class="case-track" tabindex="0" role="group" aria-label={`Фирменный стиль ${c.name}: ${S[c.id].length} фото, листайте в сторону`}>
+            {S[c.id].map(([w, h], i) => (
+              <img src={`/cases/${c.id}-${i + 1}-md.webp`} srcset={`/cases/${c.id}-${i + 1}-md.webp ${Math.round(w * 420 / 720)}w, /cases/${c.id}-${i + 1}.webp ${w}w`} sizes={`(max-width: 767px) ${Math.round(w * 300 / h)}px, ${Math.round(w * 400 / h)}px`} width={w} height={h} alt={c.alts[i % c.alts.length]} loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <button type="button" class="case-arrow is-prev" data-dir="-1" aria-label={`Предыдущие фото ${c.name}`} hidden><Left size={20} /></button>
+          <button type="button" class="case-arrow is-next" data-dir="1" aria-label={`Следующие фото ${c.name}`}><Right size={20} /></button>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Arrows scroll the strip by most of its width; each arrow hides at its end of the strip
+  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((strip) => {
+    const track = strip.querySelector<HTMLElement>('.case-track')!;
+    const [prev, next] = strip.querySelectorAll<HTMLButtonElement>('.case-arrow');
+    const sync = () => {
+      prev.hidden = track.scrollLeft < 8;
+      next.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    [prev, next].forEach((b) => b.addEventListener('click', () => {
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
+    }));
+    track.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(track);
+  });
+</script>
+
+<style>
+  .case-list { display: grid; gap: 24px; }
+  .case { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: center; padding: 24px; border-radius: var(--radius-lg); background: #0c0a10; box-shadow: inset 0 0 0 1px var(--line); }
+  .case-info { display: grid; gap: 10px; align-content: start; padding: 8px 0 8px 8px; }
+  .case h3 { font: 600 32px/1.05 var(--sans); letter-spacing: -.02em; color: #fff; }
+  .case-kind { font: 500 13px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #c4b5fd; }
+  .case-text { color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .case-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding: 0; list-style: none; }
+  .case-tags li { padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px var(--line); color: #e5e5e5; font-size: 13px; white-space: nowrap; }
+  .case-strip { position: relative; min-width: 0; }
+  .case-track { display: flex; gap: 12px; height: 400px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; outline-offset: 4px; }
+  .case-track::-webkit-scrollbar { display: none; }
+  .case-track img { flex: none; height: 100%; width: auto; border-radius: 16px; object-fit: cover; scroll-snap-align: start; background: #15121c; }
+  .case-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(10, 8, 16, .72); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transform: translateY(-50%); cursor: pointer; transition: background .2s, opacity .2s; }
+  .case-arrow:hover { background: rgba(139, 92, 246, .85); }
+  .case-arrow[hidden] { display: grid; opacity: 0; pointer-events: none; }
+  .is-prev { left: 12px; }
+  .is-next { right: 12px; }
+  @media (max-width: 1023px) {
+    .case { grid-template-columns: 1fr; gap: 20px; }
+    .case-info { padding: 0; }
+  }
+  @media (max-width: 767px) {
+    .case { padding: 20px 0 20px 20px; border-radius: var(--radius-md); }
+    .case-info { padding-right: 20px; }
+    .case h3 { font-size: 26px; }
+    .case-track { height: 300px; gap: 10px; border-radius: 14px 0 0 14px; scroll-padding-left: 0; }
+    .case-track img { border-radius: 14px; }
+    .case-arrow { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .case-arrow { transition: none; } }
+</style>
