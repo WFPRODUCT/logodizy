@@ -231,7 +231,7 @@ img, svg { display: block; }
 .ava:focus-visible { outline: 2px solid rgba(255, 255, 255, .55); outline-offset: 4px; }
 .work-name { font-size: 14px; line-height: 20px; font-weight: 600; color: rgba(255, 255, 255, .85); }
 
-.preview { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 6fr 5fr; gap: 48px; align-items: center; margin-top: 120px; padding: 0 72px; min-height: 0; border-radius: var(--radius-xl); background: linear-gradient(90deg, #020302, #1e281b, #020302); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.preview { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 6fr 5fr; gap: 48px; align-items: center; margin-top: 120px; padding: 0 72px; min-height: 0; border-radius: var(--radius-xl); background: linear-gradient(90deg, #010101, #0e140c, #010101); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .preview-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 @keyframes drift { to { transform: translate(24px, -18px) scale(1.08); } }
 .preview-text { padding: 56px 0; }
@@ -1016,3 +1016,6 @@ img, svg { display: block; }
 
 /* logodizy: round logos in the hero capsule */
 [data-works="square"] .capsule img { border-radius: 50%; }
+
+/* logodizy: promo card deeper, closer to black */
+.preview .aurora { opacity: .5; }
