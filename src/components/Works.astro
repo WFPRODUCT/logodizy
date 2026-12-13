@@ -57,7 +57,7 @@ const wide = works.shape === 'wide';
 
     <div class="preview reveal">
       <div class="preview-bg" aria-hidden="true">
-        <canvas class="aurora" data-aurora="preview" data-tone="blue"></canvas>
+        <canvas class="aurora" data-aurora="preview"></canvas>
         {emoji.filter((e) => !e[5]).map((e) => { const t = tile(e); return <span class={t.cls} style={t.style}><img src={`/emoji/${t.f}.png`} width="160" height="160" alt="" loading="lazy" decoding="async" /></span>; })}
         <div class="grain"></div>
       </div>
