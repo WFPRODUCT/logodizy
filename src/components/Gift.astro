@@ -12,7 +12,7 @@ import { brand, gift, copy } from '../site';
     </div>
     <button class="round gift-close" type="button" aria-label="Закрыть" data-gift-close><X size={20} /></button>
     <div class="gift-body">
-      <h2 id="gift-title"><span class="tg-grad">−{gift.percent}%</span> {copy.giftFor}</h2>
+      <div id="gift-title" class="gift-title"><span class="tg-grad">−{gift.percent}%</span> {copy.giftFor}</div>
       <p class="gift-text">Отправьте код в Telegram, и скидка ваша.</p>
       <button class="gift-code" type="button" data-gift-copy aria-label={`Скопировать промокод ${gift.code}`}>
         <span class="gift-code-label">Промокод</span>

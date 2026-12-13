@@ -22,18 +22,18 @@ const year = new Date(import.meta.env.BUILD_DATE ?? Date.now()).getFullYear();
       <div class="footer-links">
         <div class="link-groups">
           <div>
-            <h3>Разделы</h3>
+            <div class="link-head">Разделы</div>
             <ul>{nav.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
           </div>
           <div>
-            <h3>Связь</h3>
+            <div class="link-head">Связь</div>
             <ul>
               <li><a href={brand.telegram} target="_blank" rel="noopener"><SocialIcon name="telegram" />Telegram</a></li>
               <li><a href={brand.vk} target="_blank" rel="noopener"><SocialIcon name="vk" />ВКонтакте</a></li>
             </ul>
           </div>
           <div>
-            <h3>Услуги</h3>
+            <div class="link-head">Услуги</div>
             <ul>
               {copy.services.map((s) => <li><span>{s}</span></li>)}
             </ul>

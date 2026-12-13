@@ -207,7 +207,7 @@ img, svg { display: block; }
 .card.on .card-icon { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff 10%), color-mix(in srgb, var(--c) 35%, #000)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 24px color-mix(in srgb, var(--c) 60%, transparent), 0 8px 24px rgba(0, 0, 0, .4); transform: translateY(-4px) scale(1.05); }
 .card-icon { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 24px; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 8px 24px rgba(0, 0, 0, .4); }
 .card-icon svg { width: 32px; height: 32px; }
-.card h3 { position: relative; font-size: 20px; line-height: 28px; font-weight: 600; margin-bottom: 8px; }
+.card .card-title { position: relative; font-size: 20px; line-height: 28px; font-weight: 600; margin-bottom: 8px; }
 .card p { position: relative; font: 300 14px/19px var(--mono); color: var(--muted); opacity: 0; filter: blur(2px); transition: opacity .25s, filter .25s; }
 .card.on p { opacity: 1; filter: none; }
 .card:focus-visible .card-border { outline: 1px solid #fff; outline-offset: 2px; }
@@ -296,6 +296,8 @@ img, svg { display: block; }
 .lightbox-error { position: absolute; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; font: 300 13px/19px var(--mono); color: var(--muted); }
 .lightbox-media.is-error { animation: none; background-image: none; }
 .lightbox-media.is-error .lightbox-error { display: grid; }
+/* the message lives in data-text, so it never ends up in a search snippet */
+.lightbox-error::before { content: attr(data-text); }
 .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .lightbox-title { display: flex; flex-direction: column; min-width: 0; }
 .lightbox-title b { font-size: 18px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -367,7 +369,7 @@ img, svg { display: block; }
 .footer-cta p { font: 300 14px/19px var(--mono); color: var(--muted); margin-bottom: 32px; }
 .footer-links { padding: 80px 64px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; }
 .link-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; font-size: 14px; line-height: 36px; }
-.link-groups h3 { font: 400 12px/16px var(--mono); text-transform: uppercase; color: var(--dim); margin-bottom: 16px; }
+.link-groups .link-head { font: 400 12px/16px var(--mono); text-transform: uppercase; color: var(--dim); margin-bottom: 16px; }
 .link-groups a { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
 .link-groups a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .link-groups li span { color: var(--dim); font-weight: 600; }
@@ -410,7 +412,7 @@ img, svg { display: block; }
   .card-surface { min-height: 0; height: 100%; padding: 28px 22px 26px; }
   .card-icon { width: 56px; height: 56px; margin-bottom: 16px; border-radius: 16px; }
   .card-icon svg { width: 26px; height: 26px; }
-  .card h3 { font-size: 18px; line-height: 24px; }
+  .card .card-title { font-size: 18px; line-height: 24px; }
   .card p { opacity: 1; filter: none; font-size: 13px; line-height: 17px; }
   .card.on .card-icon { transform: none; }
   /* no outline: one side of every card dissolves into the background */
@@ -490,7 +492,7 @@ img, svg { display: block; }
   .link-groups { grid-template-columns: 1fr; gap: 32px; }
   /* short footer on phones: contacts as two pill buttons, one credit line */
   .footer-links { padding: 32px 20px 28px; gap: 28px; }
-  .link-groups > div:not(:nth-child(2)), .link-groups h3, .credits p + p { display: none; }
+  .link-groups > div:not(:nth-child(2)), .link-groups .link-head, .credits p + p { display: none; }
   .link-groups ul { display: flex; justify-content: center; gap: 12px; }
   .link-groups li a { min-height: 44px; padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); line-height: 44px; }
   .link-groups li a:hover { text-decoration: none; background: rgba(255, 255, 255, .1); }
@@ -548,7 +550,7 @@ img, svg { display: block; }
 .gift-close::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 .gift-close:hover { background: rgba(0, 0, 0, .55); }
 .gift-body { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin-top: -8px; padding: 0 32px 28px; text-align: center; }
-.gift h2 { margin-top: 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -.5px; text-wrap: balance; }
+.gift .gift-title { margin-top: 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -.5px; text-wrap: balance; }
 .gift-text { max-width: 360px; margin-top: 12px; font: 300 14px/19px var(--mono); color: var(--muted); text-wrap: balance; }
 .gift-code { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 24px; padding: 0 16px 0 20px; border-radius: 16px; background: rgba(163, 180, 138, .06); border: 1px dashed rgba(163, 180, 138, .45); text-align: left; transition: background .2s, box-shadow .2s; }
 .gift-code:hover { background-color: rgba(163, 180, 138, .12); }
@@ -573,7 +575,7 @@ img, svg { display: block; }
   .gift-art { height: 180px; }
   .gift-plane { width: 210px; }
   .gift-body { padding: 0 20px 20px; }
-  .gift h2 { font-size: 28px; line-height: 34px; }
+  .gift .gift-title { font-size: 28px; line-height: 34px; }
   .gift-text { font-size: 13px; line-height: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
