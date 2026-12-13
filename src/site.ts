@@ -84,8 +84,8 @@ export const features = {
   accent: 'работает на бизнес', // part of the title shown in the lime gradient
   text: 'Продумываем знак так, чтобы он выглядел сильно и на вывеске, и в крошечной аватарке, и на коробке.',
   items: [
-    { icon: 'eye', color: '#b5f23d', title: 'Запоминается', text: 'Простая форма и своя идея.' },
-    { icon: 'circle', color: '#8b5cf6', title: 'Читается мелко', text: 'Работает даже в иконке и фавиконке.' },
+    { icon: 'eye', color: '#c3cfae', title: 'Запоминается', text: 'Простая форма и своя идея.' },
+    { icon: 'circle', color: '#c8b48c', title: 'Читается мелко', text: 'Работает даже в иконке и фавиконке.' },
     { icon: 'palette', color: '#22d3ee', title: 'Под характер', text: 'Цвета и шрифт под вашу аудиторию.' },
     { icon: 'pen', color: '#f472b6', title: 'Несколько идей', text: 'Показываем разные направления.' },
     { icon: 'chats', color: '#facc15', title: 'Фирменный стиль', text: 'Упаковка, вывеска, соцсети в одном стиле.' },

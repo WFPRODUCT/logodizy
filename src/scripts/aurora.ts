@@ -13,13 +13,13 @@ float noise(vec2 v){
  return 130.*dot(m,vec3(a.x*x0.x+h.x*x0.y,a.y*x12.x+h.y*x12.y,a.z*x12.z+h.z*x12.w));
 }
 void main(){vec2 uv=gl_FragCoord.xy/resolution;
- vec3 a=mix(vec3(52.,98.,10.),vec3(109.,40.,217.),blue)/255.,b=mix(mix(vec3(2.,6.,2.),vec3(38.,78.,6.),narrow),mix(vec3(4.,2.,10.),vec3(76.,29.,170.),narrow),blue)/255.,c=mix(vec3(77.,124.,15.),vec3(124.,58.,237.),blue)/255.;
+ vec3 a=mix(vec3(34.,46.,30.),vec3(70.,58.,36.),blue)/255.,b=mix(mix(vec3(3.,4.,3.),vec3(26.,36.,24.),narrow),mix(vec3(5.,4.,3.),vec3(58.,48.,30.),narrow),blue)/255.,c=mix(vec3(56.,72.,48.),vec3(96.,80.,52.),blue)/255.;
  vec3 ramp=uv.x<.5?mix(a,b,uv.x*2.):mix(b,c,(uv.x-.5)*2.);
  float height=exp(noise(vec2(uv.x*2.+time*.1,time*.25))*.5);
  float intensity=.6*(uv.y*3.5-height+.2);
  float alpha=smoothstep(-.05,.45,intensity);
  float glow=1.-smoothstep(0.,.6,distance(uv,mouse));
- gl_FragColor=vec4(mix(intensity*ramp,mix(vec3(132.,204.,22.),vec3(167.,139.,250.),blue)/255.,glow*.3)*max(alpha,glow*.5),max(alpha,glow*.5));
+ gl_FragColor=vec4(mix(intensity*ramp,mix(vec3(150.,166.,128.),vec3(200.,180.,140.),blue)/255.,glow*.3)*max(alpha,glow*.5),max(alpha,glow*.5));
 }`;
 
 export function aurora(canvas: HTMLCanvasElement) {
