@@ -125,7 +125,7 @@ img, svg { display: block; }
 .burger { display: none; width: 44px; height: 44px; border-radius: 12px; place-items: center; }
 
 .hero-content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-block: 64px 120px; }
-.hero h1 { font-size: 104px; line-height: .98; font-weight: 500; letter-spacing: -2px; max-width: 1040px; text-wrap: balance; }
+.hero h1 { font-size: 84px; line-height: 1; font-weight: 500; letter-spacing: -1.6px; max-width: 900px; text-wrap: balance; }
 .hero h1 .w { display: inline-block; animation: word .85s both var(--ease); }
 /* brand mark as a big graphic shape peeking in from the right edge of the hero */
 .hero-mark { position: absolute; z-index: 0; right: -46px; bottom: -110px; width: 230px; pointer-events: none; transform: translate(var(--mx, 0px), var(--my, 0px)) rotate(-18deg); transition: transform .8s var(--ease); animation: markRise 1.4s .5s both var(--ease); }
@@ -378,7 +378,7 @@ img, svg { display: block; }
 @media (max-width: 1279px) {
   :root { --section: 128px; }
   .hero { height: auto; max-height: none; }
-  .hero h1 { font-size: 88px; }
+  .hero h1 { font-size: 76px; }
   :root { --nav-gap: 40px; }
   .menu a { padding: 8px 10px; }
   .big-text { font-size: 96px; }
