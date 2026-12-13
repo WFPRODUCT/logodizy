@@ -1013,3 +1013,6 @@ img, svg { display: block; }
 .post-photos img { width: 100%; height: auto; border-radius: 16px; background: #15121c; }
 .post-photos figcaption { font: 300 12px/16px var(--mono); color: var(--dim); text-align: center; }
 @media (max-width: 479px) { .post-photos { gap: 10px; } .post-photos img { border-radius: 12px; } }
+
+/* logodizy: round logos in the hero capsule */
+[data-works="square"] .capsule img { border-radius: 50%; }
