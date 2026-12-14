@@ -1,7 +1,8 @@
 ---
 // Showcase for any portfolio: a phone with a Pinterest-style feed of works that scrolls up in an endless loop.
 // Two columns with tiles of different heights; each column holds its works twice, so the loop has no seam.
-// Images load eagerly at low priority: lazy images clipped by the overflow would never start loading.
+// Images are lazy in the HTML, so they never compete with the first screen; main.ts switches every
+// picture in #works (this phone included) to eager ~1.5 screens ahead, so clipped tiles still load.
 import Logo from '../Logo.astro';
 import { brand, works } from '../../site';
 const pool = works.items.filter((w) => !('hideInHero' in w && w.hideInHero)).slice(0, 20);
@@ -40,14 +41,14 @@ const ratios = [['1', '4 / 5', '5 / 4', '4 / 5', '1'], ['4 / 5', '1', '4 / 5', '
             <div class="feed-set" aria-hidden={copy ? 'true' : undefined}>
               {col.map((w, i) => wide ? (
                 <div class="feed-video">
-                  <div class="feed-thumb"><img src={`/works/${w.file}-md.webp`} width="480" height="270" alt="" loading="eager" fetchpriority="low" decoding="async" />{'video' in w && <em>{w.video.time}</em>}</div>
+                  <div class="feed-thumb"><img src={`/works/${w.file}-md.webp`} width="480" height="270" alt="" loading="lazy" fetchpriority="low" decoding="async" />{'video' in w && <em>{w.video.time}</em>}</div>
                   <div class="feed-meta">
-                    <img class="feed-ava" src={`/works/${w.file}-sm.webp`} width="96" height="96" alt="" loading="eager" fetchpriority="low" decoding="async" />
+                    <img class="feed-ava" src={`/works/${w.file}-sm.webp`} width="96" height="96" alt="" loading="lazy" fetchpriority="low" decoding="async" />
                     <div><b>{'video' in w ? w.video.title : w.name}</b>{'video' in w && <small>{w.video.channel} · {w.video.views} просмотров</small>}</div>
                     <svg viewBox="0 0 4 16" width="4" height="16"><circle cx="2" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/></svg>
                   </div>
                 </div>
-              ) : <img src={`/works/${w.file}-md.webp`} srcset={`/works/${w.file}-md.webp 240w, /works/${w.file}.webp 400w`} sizes="160px" width="240" height="240" alt="" style={`aspect-ratio:${ratios[c][i % 5]}`} loading="eager" fetchpriority="low" decoding="async" />)}
+              ) : <img src={`/works/${w.file}-md.webp`} srcset={`/works/${w.file}-md.webp 240w, /works/${w.file}.webp 400w`} sizes="160px" width="240" height="240" alt="" style={`aspect-ratio:${ratios[c][i % 5]}`} loading="lazy" fetchpriority="low" decoding="async" />)}
             </div>
           ))}
         </div>
